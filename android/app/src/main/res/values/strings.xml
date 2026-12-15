@@ -1,0 +1,16 @@
+<resources>
+    <string name="name">Orbit</string>
+    <string name="widget">Orbit · AI 잔여량</string>
+    <string name="description">Codex, Gemini, Claude Code 중 원하는 서비스의 잔여량과 초기화까지 남은 시간을 확인하세요.</string>
+    <string name="refresh">잔여량 새로고침</string>
+    <style name="Theme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#E3E3E3</item>
+        <item name="android:colorAccent">#101010</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

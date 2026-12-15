@@ -1,0 +1,43 @@
+# 로컬 빌드, 공급사 실행 파일, 이전 실험 및 결과물
+/build/
+/build.*/
+/runtime/
+/bridge/
+/outputs/
+*.apk
+*.aab
+*.idsig
+*.jar
+*.dex
+*.class
+*.so
+*.zip
+*.tar.gz
+
+# 개발 환경과 서명·인증 자료
+.idea/
+.gradle/
+.DS_Store
+__pycache__/
+local.properties
+keystore.properties
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+.codex/
+.claude/
+auth.json
+credentials.json
+.credentials.json
+pair.json
+orbit-claude.json
+
+# 실기기 검사 결과는 제외하고 모의 데이터 미리보기만 허용
+*.log
+*.png
+!Orbit-preview.png

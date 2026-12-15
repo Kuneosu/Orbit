@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.orbitmeter.app.checks">
+    <application android:allowBackup="false" android:label="Orbit 검사" />
+    <instrumentation android:name="dev.orbitmeter.app.Check"
+        android:targetPackage="dev.orbitmeter.app"
+        android:label="Orbit 기기 검사" />
+</manifest>
