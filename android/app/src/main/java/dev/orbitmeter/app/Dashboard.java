@@ -131,11 +131,11 @@ final class Dashboard extends FrameLayout {
         brand.addView(mark,ml);
         flex(brand,text("Orbit",19,BLACK,MONO));
         if(SignIn.active==null) {
-            TextView choose=text("표시 항목",14,BLACK,BOLD);
+            TextView choose=text("표시 설정",14,BLACK,BOLD);
             choose.setMinHeight(dp(48));choose.setGravity(Gravity.CENTER);
             choose.setPadding(dp(12),0,dp(12),0);
             choose.setBackground(new RippleDrawable(ColorStateList.valueOf(0x28000000),null,outline(10,true)));
-            button(choose,"표시 항목",()->activity.choose());
+            button(choose,"표시 설정",()->activity.choose());
             brand.addView(choose);
         }
         View control;
@@ -203,14 +203,16 @@ final class Dashboard extends FrameLayout {
         group.addView(cut,MATCH_PARENT,dp(16));
     }
 
-    // 숫자는 항상 현재 잔여량으로 고정하고 인쇄되는 바코드만 왼쪽부터 드러낸다.
-    private final class Barcode extends View {
+    // 숫자는 고정하고 바코드는 왼쪽부터 드러내며 일반 막대는 채움 부분만 늘린다.
+    final class Gauge extends View {
         final double remaining;
+        final boolean barcode;
         float progress=1;
         ValueAnimator animator;
-        Barcode(Usage.Window item,boolean animate,int order) {
+        Gauge(Usage.Window item,boolean barcode,boolean animate,int order) {
             super(Dashboard.this.getContext());
             remaining=item.remaining();
+            this.barcode=barcode;
             if(animate&&ValueAnimator.areAnimatorsEnabled()) {
                 progress=0;
                 animator=ValueAnimator.ofFloat(0,1);
@@ -222,8 +224,8 @@ final class Dashboard extends FrameLayout {
         }
         @Override protected void onDraw(Canvas c) {
             c.save();
-            c.clipRect(0,0,getWidth()*progress,getHeight());
-            Ink.barcode(c,0,0,getWidth(),getHeight(),remaining);
+            if(barcode) c.clipRect(0,0,getWidth()*progress,getHeight());
+            Ink.gauge(c,0,0,getWidth(),getHeight(),barcode?remaining:remaining*progress,barcode);
             c.restore();
         }
         @Override protected void onDetachedFromWindow() {
@@ -232,7 +234,7 @@ final class Dashboard extends FrameLayout {
         }
     }
 
-    private void period(LinearLayout g,Usage.Window item,long now,boolean animate,int order) {
+    private void period(LinearLayout g,Usage.Window item,Usage u,boolean animate,int order) {
         LinearLayout row=line(false);
         row.setPadding(inset,dp(10),inset,dp(18));
         LinearLayout head=line(true);
@@ -249,7 +251,7 @@ final class Dashboard extends FrameLayout {
         TextView label=text(item.label,14,BLACK,BOLD);
         label.setBackground(outline(5,false));
         label.setPadding(dp(8),dp(2),dp(8),dp(2));
-        String relative=item.countdown(now);
+        String relative=item.countdown(u.now);
         LinearLayout info=line(false);
         info.setGravity(Gravity.END);
         if(compact) {head.addView(new Space(getContext()),new LinearLayout.LayoutParams(0,1,1));head.addView(label);}
@@ -259,7 +261,7 @@ final class Dashboard extends FrameLayout {
         if(!compact) flex(head,info);
         row.addView(head,MATCH_PARENT,WRAP_CONTENT);
         gap(row,12);
-        row.addView(new Barcode(item,animate,order),MATCH_PARENT,dp(21));
+        row.addView(new Gauge(item,u.barcode,animate,order),MATCH_PARENT,dp(21));
         if(compact) {
             gap(row,10);
             info.setGravity(Gravity.START);
@@ -299,7 +301,7 @@ final class Dashboard extends FrameLayout {
                 size.setMargins(inset,0,inset,dp(5));
                 g.addView(rule,size);
             }
-            period(g,s.windows.get(k),u.now,animate,2*i+k);
+            period(g,s.windows.get(k),u,animate,2*i+k);
         }
         if(i==Usage.CLAUDE||s.stale(u.now)||s.windows.isEmpty()) {
             String msg=s.windows.isEmpty()?s.empty():!s.note.isEmpty()?s.note:"최근 기록 · "+Usage.format(s.asOf,"M/d HH:mm");
@@ -327,7 +329,7 @@ final class Dashboard extends FrameLayout {
             column.addView(action("홈 화면에 위젯 추가",true,()->activity.pin()),MATCH_PARENT,WRAP_CONTENT);
             gap(column,14);
         }
-        String help=!u.canRefresh()?"표시 항목에서 서비스를 선택하고 등록하세요.":
+        String help=!u.canRefresh()?"표시 설정에서 서비스를 선택하고 등록하세요.":
             activity!=null&&OrbitService.restricted(getContext())?
             "데이터 절약 모드에서는 자동 갱신이 제한됩니다.":
             "홈 위젯은 약 15분마다 잔여량을 확인합니다.";

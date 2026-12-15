@@ -45,14 +45,28 @@ final class Ink {
 
     // 동일한 줄무늬를 잔여 비율에 맞춰 검정과 회색 잉크로 나눈다.
     private static final int[] LINES={3,2,1,2,4,2,2,1,1,2,2,2,4,2,1,2,3,1,2,2,2,3,1,2,4,1,1,2,2,2,3,2,1,2,2,1};
-    static void barcode(Canvas c,float left,float top,float width,float height,double remaining) {
+    static void gauge(Canvas c,float left,float top,float width,float height,double remaining,boolean barcode) {
         if(width<=0||height<=0||!Double.isFinite(remaining)) return;
+        float split=left+width*(float)(max(0,min(100,remaining))*.01);
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+        if(!barcode) {
+            // 양쪽 모서리만 둥글게 두고 검정과 회색의 경계는 실제 잔여 비율에 맞춘다.
+            float h=height*.62f,y=top+(height-h)*.5f,r=h*.28f;
+            p.setColor(0xffcecece);
+            c.drawRoundRect(left,y,left+width,y+h,r,r,p);
+            if(split>left) {
+                c.save();
+                c.clipRect(left,top,split,top+height);
+                p.setColor(BLACK);
+                c.drawRoundRect(left,y,left+width,y+h,r,r,p);
+                c.restore();
+            }
+            return;
+        }
         int target=max(24,min(210,round(145*width/max(height*6.9f,width*.72f))));
         int total=0,n=0;
         while(total<target) {total+=LINES[n%LINES.length]+LINES[(n+1)%LINES.length];n+=2;}
         total-=LINES[(n-1)%LINES.length];
-        float split=left+width*(float)(max(0,min(100,remaining))*.01);
         int pos=0;
         for(int i=0;i<n;i+=2) {
             float l=left+width*pos/total;

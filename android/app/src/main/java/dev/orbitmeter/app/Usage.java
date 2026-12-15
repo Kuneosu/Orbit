@@ -96,7 +96,8 @@ final class Usage {
     final Service[] services=new Service[KEYS.length];
     final Service[] visible;
     final int mask;
-    final boolean loading;
+    static final String BARCODE="gauge_barcode";
+    final boolean loading,barcode;
 
     static SharedPreferences prefs(Context c) {return c.getSharedPreferences("usage",Context.MODE_PRIVATE);}
     static long time() {return System.currentTimeMillis()/1000;}
@@ -118,6 +119,7 @@ final class Usage {
         SharedPreferences p=prefs(c);
         loading=SyncJob.busy;
         mask=selection(p);
+        barcode=p.getBoolean(BARCODE,true);
         for(int i=0;i<services.length;i++) {
             JSONObject data;
             try { data=new JSONObject(p.getString(KEYS[i],"{}")); }
@@ -130,7 +132,11 @@ final class Usage {
         this(t,new JSONObject[]{a,b,null},busy,3);
     }
     Usage(long t,JSONObject[] data,boolean busy,int selection) {
+        this(t,data,busy,selection,true);
+    }
+    Usage(long t,JSONObject[] data,boolean busy,int selection,boolean barcode) {
         now=t; loading=busy; mask=normalize(selection);
+        this.barcode=barcode;
         for(int i=0;i<services.length;i++)
             services[i]=new Service(i,data[i]!=null?data[i]:new JSONObject(),false,t,data[i]!=null);
         visible=selected();

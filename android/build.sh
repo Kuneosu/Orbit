@@ -16,7 +16,7 @@ if [[ ${1:-} = tests ]]; then
     package=OrbitChecks
     cp="$cp:$PWD/../build/Orbit.jar"
 fi
-aapt=("$tools/aapt2" link --min-sdk-version 31 --target-sdk-version 36 --version-code 7 --version-name 1.3.0 -I "$lib" -o "$build/base.apk" --manifest "$src/AndroidManifest.xml" --java "$build/gen")
+aapt=("$tools/aapt2" link --min-sdk-version 31 --target-sdk-version 36 --version-code 8 --version-name 1.3.1 -I "$lib" -o "$build/base.apk" --manifest "$src/AndroidManifest.xml" --java "$build/gen")
 if [[ -d "$src/res" ]]; then
     "$tools/aapt2" compile --dir "$src/res" -o "$build/res.zip"
     aapt+=("$build/res.zip")

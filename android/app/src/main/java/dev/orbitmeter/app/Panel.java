@@ -9,14 +9,15 @@ import static dev.orbitmeter.app.Ink.*;
 final class Panel {
     private final Canvas c;
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.SUBPIXEL_TEXT_FLAG);
-    private Panel(Canvas canvas) {c=canvas;}
+    private final boolean barcode;
+    private Panel(Canvas canvas,boolean barcode) {c=canvas;this.barcode=barcode;}
 
     static Bitmap bitmap(Context ctx,Usage usage,float w,float h,int budget) {
         float scale=min((float)sqrt(budget/(w*h)),max(2f,ctx.getResources().getDisplayMetrics().density));
         Bitmap out=Bitmap.createBitmap(max(1,round(w*scale)),max(1,round(h*scale)),Bitmap.Config.ARGB_8888);
         Canvas canvas=new Canvas(out);
         canvas.scale(out.getWidth()/w,out.getHeight()/h);
-        new Panel(canvas).widget(usage,w,h);
+        new Panel(canvas,usage.barcode).widget(usage,w,h);
         return out;
     }
 
@@ -135,7 +136,7 @@ final class Panel {
         float figure=min(block*.324f,height*.48f);
         float center=main==null?mid:mid-height*.123f;
         number(c,main==null?"—":main.percent(),left,center-figure*.5f,block,figure);
-        if(main!=null) barcode(c,left,mid+height*.21f,block,height*.15f,main.remaining());
+        if(main!=null) gauge(c,left,mid+height*.21f,block,height*.15f,main.remaining(),barcode);
         caption(item,main,x+width*.573f,mid,width*.427f,min(15,min(width*.055f,height*.33f)),now);
     }
 
@@ -149,7 +150,7 @@ final class Panel {
             float label=title*(main.label.length()>2?2.15f:1.77f);
             badge(main.label,x+width-label,mid+title*.62f,label,title*.91f);
             float bars=min(46,height*.15f);
-            barcode(c,x,top+height*.708f-bars*.5f,width,bars,main.remaining());
+            gauge(c,x,top+height*.708f-bars*.5f,width,bars,main.remaining(),barcode);
         }
         caption(item,main,x,top+height*.887f,width,min(19,height*.11f),now);
     }
@@ -189,7 +190,7 @@ final class Panel {
             float x=edge+i*w/count;
             service(name(item),main==null?"":main.label,x,title,width,height);
             number(c,main==null?"—":main.percent(),x,mid-figure*.5f,width,figure);
-            if(main!=null) barcode(c,x,top+height*.708f-bars*.5f,width,bars,main.remaining());
+            if(main!=null) gauge(c,x,top+height*.708f-bars*.5f,width,bars,main.remaining(),barcode);
             caption(item,main,x,top+height*.887f,width,fs,u.now);
         }
     }

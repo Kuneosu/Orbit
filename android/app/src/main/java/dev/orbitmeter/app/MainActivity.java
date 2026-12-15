@@ -73,26 +73,27 @@ public final class MainActivity extends Activity {
     }
     void choose() {
         if(SignIn.active!=null) return;
-        int mask=Usage.selection(Usage.prefs(this));
-        boolean[] checked=new boolean[Usage.KEYS.length];
-        for(int i=0;i<checked.length;i++) checked[i]=(mask&(1<<i))!=0;
+        Usage current=new Usage(this);
+        DisplaySettings options=new DisplaySettings(this,current);
         AlertDialog dialog=new AlertDialog.Builder(this)
-            .setTitle("앱과 위젯에 표시할 항목")
-            .setMultiChoiceItems(new String[]{"Codex","Gemini · Antigravity","Claude Code"},checked,
-                (d,i,value)->checked[i]=value)
+            .setTitle("표시 설정").setView(options)
             .setNegativeButton("취소",null).setPositiveButton("적용",null).create();
         dialog.show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
-            int next=0;
-            for(int i=0;i<checked.length;i++) if(checked[i]) next|=1<<i;
+            int next=options.mask();
             if(next==0) {toast("한 개 이상 선택하세요.");return;}
+            boolean barcode=options.barcode();
             dialog.dismiss();
-            if(next==mask) return;
-            SignIn.message="";
-            Usage.prefs(this).edit().putInt("visible",next).apply();
-            SyncJob.schedule(this);
+            boolean changedServices=next!=current.mask;
+            if(!changedServices&&barcode==current.barcode) return;
+            Usage.prefs(this).edit().putInt("visible",next).putBoolean(Usage.BARCODE,barcode).apply();
+            if(changedServices) {
+                SignIn.message="";
+                SyncJob.schedule(this);
+            }
+            // 모양만 바꾼 경우에는 계정을 다시 조회하거나 예약을 바꾸지 않는다.
             SyncJob.show(this);
-            if(!SyncJob.busy&&new Usage(this).due()) SyncJob.fetch(this);
+            if(changedServices&&!SyncJob.busy&&new Usage(this).due()) SyncJob.fetch(this);
         });
     }
     void toast(String message) {Toast.makeText(this,message,Toast.LENGTH_LONG).show();}
