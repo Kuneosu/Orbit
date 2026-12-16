@@ -1,0 +1,28 @@
+{
+  "status": "SUCCESS",
+  "command": {
+    "data": {
+      "groups": [
+        {
+          "name": "Other models",
+          "buckets": [{ "window": "5h", "remaining_fraction": 0 }]
+        },
+        {
+          "name": "Gemini Models",
+          "buckets": [
+            {
+              "window": "weekly",
+              "remaining_fraction": 0.145,
+              "reset_time": "2024-01-02T09:00:00+09:00"
+            },
+            {
+              "window": "5h",
+              "remaining_fraction": 0.875,
+              "reset_time": "2024-01-01T01:00:00.250Z"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

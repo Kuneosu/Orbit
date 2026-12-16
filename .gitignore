@@ -41,3 +41,8 @@ orbit-claude.json
 *.log
 *.png
 !Orbit-preview.png
+
+# macOS 로컬 빌드와 SwiftPM 설정
+/macos/.build/
+/macos/build/
+/macos/.swiftpm/
