@@ -126,7 +126,7 @@ public enum CommandClient {
             }
 
             if let input {
-                try send(#"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"orbit_usage","title":"Orbit","version":"1.0.2"}}}"#, to: input)
+                try send(#"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"orbit_usage","title":"Orbit","version":"1.2.0"}}}"#, to: input)
             }
             var data = Data()
             if let output {

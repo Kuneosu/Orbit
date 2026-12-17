@@ -11,6 +11,22 @@ struct PreferencesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("상태바 표시").font(.headline)
+                Spacer()
+                Picker("상태바 표시", selection: $store.statusDisplay) {
+                    Text("아이콘").tag(OrbitStore.StatusDisplay.icon)
+                    Text("수치").tag(OrbitStore.StatusDisplay.numbers)
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .frame(width: 174)
+            }
+            Text(store.statusDisplay == .numbers
+                 ? "서비스별 잔여율을 표시합니다. 마우스를 올리면 전체 이름과 구간별 잔여율을 볼 수 있습니다."
+                 : "궤도 아이콘만 표시합니다. 잔여율이 15% 이하인 구간이 있으면 느낌표로 바뀝니다.")
+                .font(.subheadline).foregroundStyle(Color.mutedInk)
+            Divider()
             Text("표시 항목").font(.headline)
             ForEach(Provider.allCases) { provider in
                 HStack {
@@ -60,8 +76,6 @@ struct PreferencesView: View {
                 Text(loginError ? "자동 실행 설정을 바꾸지 못했습니다." : "시스템 설정에서 Orbit을 허용해 주세요.")
                 Button("로그인 항목 열기") { SMAppService.openSystemSettingsLoginItems() }
             }
-            Text("잔여량이 15% 이하인 구간이 있으면 메뉴 막대에 느낌표가 표시됩니다.")
-                .font(.subheadline).foregroundStyle(Color.mutedInk)
         }
         .onAppear { login = SMAppService.mainApp.status }
     }

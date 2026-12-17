@@ -6,7 +6,8 @@ import OrbitCore
 @MainActor
 final class StatusController: NSObject {
     private let store: OrbitStore
-    private var item: NSStatusItem?
+    private(set) var item: NSStatusItem?
+    private var displayed: StatusSummary?
     private var updates: AnyCancellable?
     private lazy var popup = OrbitPopup(store: store)
     private var settingsWindow: NSWindow?
@@ -23,20 +24,33 @@ final class StatusController: NSObject {
         button.action = #selector(pressed(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         button.setAccessibilityHelp("클릭하면 잔여량이 열립니다. 우클릭하면 새로고침과 설정을 사용할 수 있습니다.")
-        updateIcon()
+        updateStatus()
         updates = store.objectWillChange.receive(on: RunLoop.main).sink { [weak self] in
-            self?.updateIcon()
+            self?.updateStatus()
         }
         installAppMenu()
     }
 
-    private func updateIcon() {
+    private func updateStatus() {
         guard let button = item?.button else { return }
-        let warning = store.low
-        button.image = warning ? NSImage(systemSymbolName: "exclamationmark.circle.fill",
-                                         accessibilityDescription: "Orbit 잔여량 15% 이하") : OrbitMark.icon
-        button.setAccessibilityLabel(warning ? "Orbit 잔여량 15% 이하" : "Orbit 잔여량")
-        button.toolTip = store.loading.isEmpty ? "Orbit · 우클릭으로 새로고침 및 설정" : "Orbit · 조회 중…"
+        let summary = StatusSummary(store: store)
+        guard displayed != summary else { return }
+        switch summary.display {
+        case .icon:
+            button.attributedTitle = NSAttributedString()
+            button.image = summary.warning ? NSImage(systemSymbolName: "exclamationmark.circle.fill",
+                                                      accessibilityDescription: "Orbit 잔여량 15% 이하") : OrbitMark.icon
+            button.imagePosition = .imageOnly
+        case .numbers:
+            // imageOnly인 채 이미지를 지우면 AppKit이 빈 이미지를 삽입할 수 있다.
+            button.imagePosition = .noImage
+            button.image = nil
+            button.attributedTitle = summary.title
+        }
+        let label = summary.warning ? "Orbit 잔여량 15% 이하인 구간 있음" : "Orbit 잔여량"
+        button.setAccessibilityLabel(label + "\n" + summary.detail)
+        button.toolTip = summary.detail + "\n우클릭으로 새로고침 및 설정"
+        displayed = summary
     }
 
     static func usesMenu(event: NSEvent.EventType, modifiers: NSEvent.ModifierFlags) -> Bool {

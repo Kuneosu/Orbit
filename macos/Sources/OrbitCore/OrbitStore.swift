@@ -5,6 +5,19 @@ import Foundation
 public final class OrbitStore: ObservableObject {
     public typealias Loader = @Sendable (Provider, URL?) async throws -> Snapshot
 
+    public enum StatusDisplay: String, Sendable {
+        case icon, numbers
+    }
+
+    // 이전 버전의 서비스 설정과 한도 기록은 그대로 두고 표시 방식만 저장한다.
+    private static let displayKey = "orbit.statusDisplay.v1"
+    @Published public var statusDisplay: StatusDisplay {
+        didSet {
+            guard statusDisplay != oldValue else { return }
+            defaults?.set(statusDisplay.rawValue, forKey: Self.displayKey)
+        }
+    }
+
     private struct Settings: Codable {
         var visible: Set<Provider> = [.codex, .gemini]
         var barcode = true
@@ -26,6 +39,8 @@ public final class OrbitStore: ObservableObject {
     public init(defaults: UserDefaults? = .standard, loader: @escaping Loader = OrbitStore.fetch,
                 clock: @escaping () -> Int64 = { Int64(Date.now.timeIntervalSince1970) }) {
         self.defaults = defaults
+        self.statusDisplay = defaults?.string(forKey: Self.displayKey)
+            .flatMap(StatusDisplay.init(rawValue:)) ?? .numbers
         self.clock = clock
         self.loader = loader
         self.now = clock()
@@ -44,7 +59,12 @@ public final class OrbitStore: ObservableObject {
         get { settings.barcode }
         set { settings.barcode = newValue; save() }
     }
-    public var low: Bool { visible.contains { active($0).contains { $0.remaining <= 15 } } }
+    public var low: Bool {
+        visible.contains { provider in
+            !loading.contains(provider) && errors[provider] == nil
+                && active(provider).contains { $0.remaining <= 15 }
+        }
+    }
     public var canRefresh: Bool { visible.contains { $0 != .claude || hasFile } }
 
     public func snapshot(_ provider: Provider) -> Snapshot? { settings.snapshots[provider] }

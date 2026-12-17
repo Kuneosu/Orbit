@@ -21,6 +21,43 @@ private actor TestFeed {
 final class OrbitStoreTests: XCTestCase {
     private final class Clock { var now: Int64 = 1000 }
 
+    func testStatusDisplayPersistsWithoutRewritingExistingSettings() throws {
+        let domain = "OrbitTests." + UUID().uuidString
+        let prefs = try XCTUnwrap(UserDefaults(suiteName: domain))
+        defer { prefs.removePersistentDomain(forName: domain) }
+        // 표시 방식 키가 없던 버전의 서비스 선택, 게이지, 한도 기록과 파일 연결이다.
+        let original = Data("""
+        {"visible":["codex","claude"],"barcode":false,"claudeFile":"file:///tmp/mock.json",
+         "snapshots":["codex",{"asOf":1000,"windows":[{"label":"주간","used":27,"reset":5000}]}]}
+        """.utf8)
+        prefs.set(original, forKey: "orbit.settings.v1")
+        func reopen() -> OrbitStore {
+            OrbitStore(defaults: prefs, loader: { _, _ in
+                XCTFail("표시 방식 변경만으로 조회가 실행됐습니다.")
+                throw OrbitError.unavailable
+            }, clock: { 1001 })
+        }
+
+        let store = reopen()
+        XCTAssertEqual(store.statusDisplay, .numbers)
+        store.statusDisplay = .icon
+        XCTAssertEqual(store.statusDisplay, .icon)
+        let restarted = reopen()
+        XCTAssertEqual(restarted.statusDisplay, .icon)
+        restarted.statusDisplay = .numbers
+        XCTAssertEqual(reopen().statusDisplay, .numbers)
+
+        restarted.statusDisplay = .icon
+        prefs.set("unknown", forKey: "orbit.statusDisplay.v1")
+        let recovered = reopen()
+        XCTAssertEqual(recovered.statusDisplay, .numbers)
+        XCTAssertEqual(recovered.visible, [.codex, .claude])
+        XCTAssertFalse(recovered.barcode)
+        XCTAssertTrue(recovered.hasFile)
+        XCTAssertEqual(recovered.active(.codex).first?.percent, "73%")
+        XCTAssertEqual(prefs.data(forKey: "orbit.settings.v1"), original)
+    }
+
     func testVisibilityThresholdAndPersistence() async throws {
         let domain = "OrbitTests." + UUID().uuidString
         let prefs = try XCTUnwrap(UserDefaults(suiteName: domain))

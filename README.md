@@ -5,7 +5,7 @@ Android 홈 위젯과 macOS 메뉴 막대에서 Codex, Gemini, Claude Code의 **
 | 플랫폼 | 버전 | 시작하기 |
 | --- | --- | --- |
 | Android | 1.3.1 | 아래의 홈 위젯 안내와 [Android 소스](android/) |
-| macOS | 1.0.2 | [메뉴 막대 앱 빌드와 사용법](macos/README.md) |
+| macOS | 1.2.0 | [메뉴 막대 앱 빌드와 사용법](macos/README.md) |
 
 두 앱은 [표시 규칙](shared/specs/quotas.md)과 [모의 입력](shared/fixtures/)을 공유합니다. 로그인, 표시 설정, 이전 기록은 각 기기에서 관리합니다.
 
